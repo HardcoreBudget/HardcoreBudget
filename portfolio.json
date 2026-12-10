@@ -105,6 +105,27 @@
       "webDemoLink": "",
       "trailerLink": "https://www.youtube.com/watch?v=vsGzdtKNjNk",
       "assetStoreLink": ""
+    }
+  ],
+  "assets": [
+    {
+      "id": "pixel_art_studio",
+      "title": "Pixel Art Studio",
+      "description": "A pixel-art editor that runs inside the Unity Editor, where you draw, animate and rig sprites without leaving the project. The .pas files it saves import straight into Unity as sprites, palettes and animation clips. HD-2D tools stand pixel sprites in a lit 3D world, and paper dolls let you draw an outfit once and swap it on any character. It works in Built-in, URP and HDRP, and its 120+ scripting verbs let scripts and AI agents drive it.",
+      "image": "resources/assets/pixel-art-studio/banner.png",
+      "icon": "resources/assets/pixel-art-studio/icon.png",
+      "tags": ["Unity", "Editor Tool", "Pixel Art"],
+      "engine": "Unity",
+      "platform": "Unity",
+      "status": "Released",
+      "role": "Tool Developer",
+      "playStoreLink": "",
+      "apkFile": "",
+      "webDemoLink": "",
+      "trailerLink": "https://youtu.be/aBeEblpDx5o",
+      "assetStoreLink": "https://assetstore.unity.com/packages/slug/415748",
+      "extraLink": "https://hardcorebudget.github.io/Pixel-Art-Pipeline/",
+      "extraLinkLabel": "Free Pipeline Showcase"
     },
     {
       "id": "swinging_rope",

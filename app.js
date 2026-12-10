@@ -33,6 +33,7 @@ async function fetchData() {
     renderTeasers(portfolioData);
     renderModels(portfolioData.models);
     renderGames(portfolioData.games);
+    renderAssets(portfolioData.assets);
     renderFreelanceProjects(portfolioData.freelanceProjects);
     renderMiscProjects(portfolioData.miscProjects);
     renderProgressWidget(portfolioData.buildingProject);
@@ -132,11 +133,11 @@ function handleRoute() {
 
   window.scrollTo(0, 0);
 
-  if (window.pendingGameScroll) {
-    const gameId = window.pendingGameScroll;
-    window.pendingGameScroll = null;
+  if (window.pendingCardScroll) {
+    const cardId = window.pendingCardScroll;
+    window.pendingCardScroll = null;
     setTimeout(() => {
-      const gameCard = document.getElementById('game-card-' + gameId);
+      const gameCard = document.getElementById(cardId);
       if (gameCard) {
         const header = document.querySelector('header');
         const headerHeight = header ? header.offsetHeight : 80;
@@ -298,6 +299,16 @@ function renderTeasers(data) {
   teaserGames.forEach(game => {
     gamesContainer.appendChild(createGameCard(game, true)); // pass teaser flag
   });
+
+  // 3. Assets Teaser
+  const assetsContainer = document.getElementById('assets-teaser-grid');
+  if (assetsContainer) {
+    assetsContainer.innerHTML = '';
+    const teaserAssets = (data.assets || []).slice(0, 2);
+    teaserAssets.forEach(asset => {
+      assetsContainer.appendChild(createGameCard(asset, true, 'asset'));
+    });
+  }
 }
 
 // Render Models View (with filter)
@@ -446,13 +457,27 @@ function renderGames(games) {
   });
 }
 
-// Create Game Card Element
-function createGameCard(game, isTeaser = false) {
+// Render Assets View (Unity Asset Store packages, same cards as games)
+function renderAssets(assets) {
+  if (!assets) return;
+  
+  const container = document.getElementById('assets-list-grid');
+  if (!container) return;
+  container.innerHTML = '';
+  
+  assets.forEach(asset => {
+    container.appendChild(createGameCard(asset, false, 'asset'));
+  });
+}
+
+// Create Game Card Element (kind: 'game' or 'asset')
+function createGameCard(game, isTeaser = false, kind = 'game') {
   // If in teaser mode, we create a side-by-side or standard compact card.
   // Otherwise, we create the full bento/split layout card.
+  const isAsset = kind === 'asset';
   const card = document.createElement('article');
   if (!isTeaser && game.id) {
-    card.id = 'game-card-' + game.id;
+    card.id = kind + '-card-' + game.id;
   }
   
   if (isTeaser) {
@@ -500,10 +525,10 @@ function createGameCard(game, isTeaser = false) {
     // Play CTA button pointing to first available play links
     const cta = document.createElement('button');
     cta.className = 'btn-tactile bg-primary text-white font-display text-xs font-bold py-2.5 px-6 rounded-full w-fit uppercase tracking-wider mt-2';
-    cta.innerHTML = 'Explore Game';
+    cta.innerHTML = isAsset ? 'Explore Asset' : 'Explore Game';
     cta.addEventListener('click', () => {
-      window.pendingGameScroll = game.id;
-      window.location.hash = '#games';
+      window.pendingCardScroll = kind + '-card-' + game.id;
+      window.location.hash = isAsset ? '#assets' : '#games';
     });
     content.appendChild(cta);
     
@@ -608,7 +633,7 @@ function createGameCard(game, isTeaser = false) {
       playBtn.className = 'btn-tactile-secondary bg-surface text-on-background font-display font-bold py-2.5 px-5 rounded-full flex items-center gap-1.5 text-xs uppercase border-3 border-secondary';
       playBtn.innerHTML = '<span class="material-symbols-outlined text-sm font-bold">play_arrow</span> Play Online';
       downloadsGroup.appendChild(playBtn);
-    } else {
+    } else if (!isAsset) {
       const playBtn = document.createElement('button');
       playBtn.className = 'btn-tactile-secondary bg-surface text-on-background font-display font-bold py-2.5 px-5 rounded-full flex items-center gap-1.5 text-xs uppercase border-3 border-secondary disabled';
       playBtn.disabled = true;
@@ -641,8 +666,19 @@ function createGameCard(game, isTeaser = false) {
       assetBtn.href = game.assetStoreLink;
       assetBtn.target = '_blank';
       assetBtn.className = 'btn-tactile-secondary bg-surface text-on-background font-display font-bold py-2.5 px-5 rounded-full flex items-center gap-1.5 text-xs uppercase border-3 border-secondary';
-      assetBtn.innerHTML = '<span class="material-symbols-outlined text-sm font-bold">shopping_bag</span> Asset Store';
+      assetBtn.innerHTML = '<span class="material-symbols-outlined text-sm font-bold">shopping_bag</span> Unity Asset Store';
       downloadsGroup.appendChild(assetBtn);
+    }
+    
+    // Optional extra link (e.g. a free showcase page)
+    if (game.extraLink) {
+      const extraBtn = document.createElement('a');
+      extraBtn.href = game.extraLink;
+      extraBtn.target = '_blank';
+      extraBtn.className = 'btn-tactile-secondary bg-surface text-on-background font-display font-bold py-2.5 px-5 rounded-full flex items-center gap-1.5 text-xs uppercase border-3 border-secondary';
+      extraBtn.innerHTML = '<span class="material-symbols-outlined text-sm font-bold">open_in_new</span> ';
+      extraBtn.appendChild(document.createTextNode(game.extraLinkLabel || 'More'));
+      downloadsGroup.appendChild(extraBtn);
     }
     
     if (downloadsGroup.children.length > 0) {
